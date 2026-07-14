@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Counterweight</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B1A17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Counterweight">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #1B1A17;
+    --surface: #24221D;
+    --surface-2: #2B2822;
+    --border: #38352C;
+    --text: #EDE8DC;
+    --text-dim: #A39C8C;
+    --text-faint: #6E6858;
+    --business: #5C7A98;
+    --business-bright: #8AA6C4;
+    --hobby: #8C8674;
+    --hobby-bright: #A39C8C;
+    --anchor: #6B6558;
+    --danger: #D64545;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased;}
+  body{padding:20px 16px 60px; min-height:100vh;}
+  .wrap{max-width:640px; margin:0 auto;}
+
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+  }
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:26px;
+    letter-spacing:-0.01em;
+    margin-top:4px;
+  }
+  .tagline{
+    color:var(--text-dim);
+    font-size:13px;
+    margin-top:6px;
+    line-height:1.5;
+  }
+
+  header{margin-bottom:22px;}
+
+  /* Beam card */
+  .beam-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:18px 12px 10px;
+    margin-bottom:16px;
+  }
+  svg#beam{width:100%; height:auto; display:block;}
+  .beam-line, .beam-hanger, .beam-plate-rect, .beam-plate-text{
+    transition: all 0.6s cubic-bezier(.4,0,.2,1);
+  }
+
+  .readout{
+    display:flex;
+    align-items:baseline;
+    justify-content:center;
+    gap:8px;
+    margin-top:2px;
+  }
+  .readout .num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:34px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .readout .lbl{
+    font-size:12px;
+    color:var(--text-dim);
+    font-family:'JetBrains Mono',monospace;
+  }
+  .num.state-neutral{color:var(--text);}
+  .num.state-business{color:var(--business-bright);}
+  .num.state-danger{color:var(--danger); animation: pulse-text var(--blink-dur,1.2s) ease-in-out infinite;}
+
+  @keyframes pulse-text{
+    0%,100%{opacity:1;}
+    50%{opacity:0.3;}
+  }
+  @keyframes pulse-card{
+    0%,100%{box-shadow:0 0 0 0 rgba(214,69,69,0);}
+    50%{box-shadow:0 0 0 7px rgba(214,69,69,0.22);}
+  }
+  .beam-card.state-danger{
+    border-color:var(--danger);
+    animation: pulse-card var(--blink-dur,1.2s) ease-in-out infinite;
+  }
+
+  .subnote{
+    text-align:center;
+    font-size:12px;
+    color:var(--text-faint);
+    margin-top:4px;
+    margin-bottom:14px;
+  }
+
+  .stat-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .stat{
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:10px 12px;
+  }
+  .stat .stat-lbl{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+  }
+  .stat.business .stat-lbl{color:var(--business-bright);}
+  .stat.hobby .stat-lbl{color:var(--hobby-bright);}
+  .stat .stat-val{
+    font-family:'JetBrains Mono',monospace;
+    font-size:18px;
+    font-weight:700;
+    margin-top:3px;
+  }
+
+  section{margin-top:26px;}
+  .section-title{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:15px;
+    font-weight:600;
+    margin-bottom:10px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .group-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+    margin:14px 0 8px;
+  }
+
+  .tiles{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .tile{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:12px 12px;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    font-weight:500;
+    color:var(--text);
+    text-align:left;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .tile:hover{background:var(--surface-2);}
+  .tile.open{border-color:var(--dot-color, var(--text-dim));}
+  .dot{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--dot-color);
+    flex-shrink:0;
+  }
+  .tile.business{--dot-color:var(--text-faint);}
+  .tile.hobby{--dot-color:var(--text-faint);}
+  .tile.anchor{--dot-color:var(--text-faint);}
+
+  .chip-panel{
+    grid-column:1 / -1;
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    padding:10px 2px 4px;
+  }
+  .chip{
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    padding:7px 12px;
+    border-radius:20px;
+    cursor:pointer;
+  }
+  .chip:hover{border-color:var(--text-dim);}
+  .chip.custom-input{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    padding:4px 4px 4px 12px;
+  }
+  .chip.custom-input input{
+    width:52px;
+    background:transparent;
+    border:none;
+    color:var(--text);
+    font-family:'JetBrains Mono',monospace;
+    font-size:16px;
+  }
+  .chip.custom-input input:focus{outline:none;}
+  .chip.custom-input button{
+    background:var(--surface);
+    border:1px solid var(--border);
+    color:var(--text-dim);
+    border-radius:16px;
+    padding:6px 10px;
+    font-size:11px;
+    cursor:pointer;
+  }
+
+  /* Log */
+  .log-empty{
+    color:var(--text-faint);
+    font-size:13px;
+    padding:16px 0;
+    text-align:center;
+  }
+  .log-day-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+    margin:14px 0 6px;
+  }
+  .log-entry{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 10px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:9px;
+    margin-bottom:6px;
+  }
+  .log-entry .dot{flex-shrink:0;}
+  .log-entry .le-label{flex:1; font-size:13px;}
+  .log-entry .le-dur{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--text-dim);
+  }
+  .log-entry .le-del{
+    background:none;
+    border:none;
+    color:var(--text-faint);
+    font-size:16px;
+    cursor:pointer;
+    padding:0 2px;
+    line-height:1;
+  }
+  .log-entry .le-del:hover{color:var(--danger);}
+
+  /* Day card */
+  .day-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:16px;
+  }
+  .day-card.alarm{
+    border-color:var(--danger);
+    animation: pulse-card var(--blink-dur,0.9s) ease-in-out infinite;
+  }
+  .day-idle-row{display:flex; flex-direction:column; gap:12px;}
+  .day-field-row{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .day-field-row label{font-size:13px; color:var(--text-dim);}
+  .day-field-row input[type=number]{
+    width:64px; background:var(--surface-2); border:1px solid var(--border);
+    color:var(--text); font-family:'JetBrains Mono',monospace; font-size:16px;
+    padding:7px 8px; border-radius:8px; text-align:center;
+  }
+  .day-field-row input[type=checkbox]{width:17px; height:17px;}
+  .btn-primary{
+    background:var(--text); color:var(--bg); border:none;
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14px;
+    padding:12px; border-radius:10px; cursor:pointer; width:100%;
+  }
+  .btn-secondary{
+    background:transparent; border:1px solid var(--border); color:var(--text-dim);
+    font-family:'JetBrains Mono',monospace; font-size:12px;
+    padding:9px; border-radius:9px; cursor:pointer; width:100%; margin-top:10px;
+  }
+  .day-countdown{text-align:center; padding:4px 0 2px;}
+  .day-countdown .num{font-family:'JetBrains Mono',monospace; font-size:32px; font-weight:700;}
+  .day-countdown .lbl{
+    font-size:11px; color:var(--text-faint); font-family:'JetBrains Mono',monospace;
+    letter-spacing:0.08em; text-transform:uppercase; margin-top:2px;
+  }
+  .day-meta{text-align:center; font-size:11px; color:var(--text-faint); margin-top:8px;}
+  .alarm-banner{text-align:center; padding:8px 0;}
+  .alarm-banner .alarm-title{
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:19px;
+    color:var(--danger); animation: pulse-text var(--blink-dur,0.9s) ease-in-out infinite;
+    margin-bottom:6px;
+  }
+  .alarm-banner .alarm-sub{font-size:12.5px; color:var(--text-dim); margin-bottom:14px; line-height:1.5;}
+  .day-summary{
+    background:var(--surface-2); border:1px solid var(--border); border-radius:10px;
+    padding:12px; margin-bottom:12px;
+  }
+  .day-summary .ds-title{
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.1em;
+    text-transform:uppercase; color:var(--text-faint); margin-bottom:6px;
+  }
+  .day-summary .ds-row{display:flex; justify-content:space-between; font-size:13px; margin-bottom:3px;}
+  .day-summary .ds-state{margin-top:6px; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700;}
+  .sleeping-note{text-align:center; font-size:12.5px; color:var(--text-dim); padding:4px 0 12px;}
+
+  footer{
+    margin-top:32px;
+    text-align:center;
+  }
+  .reset-link{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--text-faint);
+    background:none;
+    border:none;
+    text-decoration:underline;
+    cursor:pointer;
+  }
+  .toast{
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%) translateY(10px);
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    font-size:12px;
+    font-family:'JetBrains Mono',monospace;
+    padding:9px 16px;
+    border-radius:20px;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index:50;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  @media (min-width:760px){
+    .tiles{grid-template-columns:1fr 1fr 1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Work / Play Ledger</div>
+    <h1>Counterweight</h1>
+    <div class="tagline">One hour of business earns one hour of hobby. Balance resets Monday. Fixed obligations and client meetings are logged but don't move the beam.</div>
+  </header>
+
+  <div class="day-card" id="dayCard"></div>
+
+  <div class="beam-card" id="beamCard">
+    <svg id="beam" viewBox="0 0 400 190" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="readout">
+      <span id="balanceNum" class="num zero">0h 0m</span>
+      <span class="lbl">balance</span>
+    </div>
+    <div class="subnote" id="subnote">Log time below to see where you stand.</div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat business">
+      <div class="stat-lbl">Business — this week</div>
+      <div class="stat-val" id="bizTotal">0h 0m</div>
+    </div>
+    <div class="stat hobby">
+      <div class="stat-lbl">Hobby — this week</div>
+      <div class="stat-val" id="hobbyTotal">0h 0m</div>
+    </div>
+  </div>
+
+  <section>
+    <div class="section-title">Log time</div>
+
+    <div class="group-label">Business</div>
+    <div class="tiles" id="tilesBusiness"></div>
+
+    <div class="group-label">Hobby</div>
+    <div class="tiles" id="tilesHobby"></div>
+
+    <div class="group-label">Fixed (doesn't affect balance)</div>
+    <div class="tiles" id="tilesAnchor"></div>
+  </section>
+
+  <section>
+    <div class="section-title">This week's log</div>
+    <div id="logList"></div>
+  </section>
+
+  <section>
+    <div class="section-title">All-time record</div>
+    <div class="stat-row">
+      <div class="stat business">
+        <div class="stat-lbl">Business — lifetime</div>
+        <div class="stat-val" id="atBiz">0h 0m</div>
+      </div>
+      <div class="stat hobby">
+        <div class="stat-lbl">Hobby — lifetime</div>
+        <div class="stat-val" id="atHobby">0h 0m</div>
+      </div>
+    </div>
+    <div class="subnote" id="atSince"></div>
+  </section>
+
+  <footer>
+    <button class="reset-link" id="resetBtn">clear all data</button>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const CATEGORIES = [
+    {id:'outreach', label:'Outreach', group:'business'},
+    {id:'systems', label:'Systems & Processes', group:'business'},
+    {id:'academy', label:'Academy (Imperium)', group:'business'},
+    {id:'soccer', label:'Soccer (Cageturf)', group:'hobby'},
+    {id:'simracing', label:'Sim Racing', group:'hobby'},
+    {id:'rts', label:'RTS Strategy', group:'hobby'},
+    {id:'music', label:'Music Production', group:'hobby'},
+    {id:'video', label:'Video / Content', group:'hobby'},
+    {id:'gym', label:'Gym', group:'hobby'},
+    {id:'obligation', label:'Fixed Obligation', group:'anchor'},
+    {id:'client', label:'Client Meeting', group:'anchor'},
+  ];
+  const DURATIONS = [15,30,45,60,90,120,180];
+  const STORAGE_KEY = 'counterweight-sessions';
+
+  let sessions = [];
+  let openTile = null;
+  let ready = false;
+
+  function fmt(mins){
+    const h = Math.floor(Math.abs(mins)/60);
+    const m = Math.abs(mins)%60;
+    const sign = mins < 0 ? '-' : '';
+    return sign + h + 'h ' + m + 'm';
+  }
+
+  function getWeekStart(d){
+    const date = new Date(d);
+    const day = date.getDay();
+    const diff = (day === 0 ? -6 : 1 - day);
+    date.setDate(date.getDate() + diff);
+    date.setHours(0,0,0,0);
+    return date;
+  }
+
+  function thisWeekSessions(){
+    const start = getWeekStart(new Date());
+    const end = new Date(start); end.setDate(end.getDate()+7);
+    return sessions.filter(s => {
+      const t = new Date(s.ts);
+      return t >= start && t < end;
+    });
+  }
+
+  function dayLabel(ts){
+    const d = new Date(ts);
+    const today = new Date(); today.setHours(0,0,0,0);
+    const yest = new Date(today); yest.setDate(yest.getDate()-1);
+    const dd = new Date(d); dd.setHours(0,0,0,0);
+    if (dd.getTime() === today.getTime()) return 'Today';
+    if (dd.getTime() === yest.getTime()) return 'Yesterday';
+    return d.toLocaleDateString(undefined, {weekday:'long', month:'short', day:'numeric'});
+  }
+
+  function timeLabel(ts){
+    return new Date(ts).toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit'});
+  }
+
+  async function loadSessions(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      sessions = raw ? JSON.parse(raw) : [];
+    }catch(e){
+      sessions = [];
+    }
+    ready = true;
+    render();
+  }
+
+  async function persist(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+    }catch(e){
+      showToast('Save failed — storage may be full');
+    }
+  }
+
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._h);
+    showToast._h = setTimeout(()=>t.classList.remove('show'), 1600);
+  }
+
+  /* ---- Day timer / alarm ---- */
+  const DAY_SETTINGS_KEY = 'counterweight-day-settings';
+  const ACTIVE_DAY_KEY = 'counterweight-active-day';
+  let daySettings = { sleepHours: 9, autoWakeAlarm: false };
+  let activeDay = null;
+  let lastDaySummary = null;
+  let alarmKind = null;
+  let dayCardState = null;
+  let audioCtx = null;
+  let alarmInterval = null;
+
+  async function loadDayState(){
+    try{
+      const raw = localStorage.getItem(DAY_SETTINGS_KEY);
+      if (raw) daySettings = Object.assign(daySettings, JSON.parse(raw));
+    }catch(e){}
+    try{
+      const raw2 = localStorage.getItem(ACTIVE_DAY_KEY);
+      activeDay = raw2 && raw2 !== 'null' ? JSON.parse(raw2) : null;
+    }catch(e){ activeDay = null; }
+  }
+  async function saveDaySettings(){
+    try{ localStorage.setItem(DAY_SETTINGS_KEY, JSON.stringify(daySettings)); }catch(e){}
+  }
+  async function saveActiveDay(){
+    try{ localStorage.setItem(ACTIVE_DAY_KEY, JSON.stringify(activeDay)); }catch(e){}
+  }
+
+  function unlockAudio(){
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+    }catch(e){}
+  }
+  function beepOnce(){
+    if(!audioCtx) return;
+    try{
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.value = 880;
+      gain.gain.value = 0.16;
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.35);
+    }catch(e){}
+  }
+  function startAlarmSound(){
+    unlockAudio();
+    beepOnce();
+    clearInterval(alarmInterval);
+    alarmInterval = setInterval(beepOnce, 700);
+    if(navigator.vibrate) navigator.vibrate([400,200,400,200,400,200,400]);
+  }
+  function stopAlarmSound(){
+    clearInterval(alarmInterval);
+    alarmInterval = null;
+    if(navigator.vibrate) navigator.vibrate(0);
+  }
+  function notify(title, body){
+    if(!('Notification' in window)) return;
+    if(Notification.permission === 'granted'){
+      try{ new Notification(title, {body}); }catch(e){}
+    } else if(Notification.permission !== 'denied'){
+      Notification.requestPermission().then(p=>{ if(p==='granted'){ try{ new Notification(title,{body}); }catch(e){} } });
+    }
+  }
+
+  function formatClock(ms){
+    const neg = ms < 0;
+    const abs = Math.abs(ms);
+    const h = Math.floor(abs/3600000);
+    const m = Math.floor((abs%3600000)/60000);
+    return (neg?'-':'') + h + 'h ' + (m<10?'0':'') + m + 'm';
+  }
+  function formatTimeOfDay(ts){
+    return new Date(ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+  }
+
+  function summarizeDay(day, endTs){
+    const start = day.startTs;
+    const relevant = sessions.filter(s=>{
+      const t = new Date(s.ts).getTime();
+      return t >= start && t <= endTs;
+    });
+    const bizMins = relevant.filter(s=>s.group==='business').reduce((a,s)=>a+s.minutes,0);
+    const hobbyMins = relevant.filter(s=>s.group==='hobby').reduce((a,s)=>a+s.minutes,0);
+    const diff = bizMins - hobbyMins;
+    const THRESHOLD = 180;
+    let state = 'neutral';
+    if (diff > THRESHOLD) state = 'business';
+    else if (diff < -THRESHOLD) state = 'danger';
+    return {bizMins, hobbyMins, diff, state};
+  }
+
+  function daySummaryHTML(summary){
+    const stateLabel = summary.state === 'business' ? 'BUSINESS-HEAVY' : summary.state === 'danger' ? 'HOBBY-HEAVY' : 'BALANCED';
+    const stateColor = summary.state === 'business' ? 'var(--business-bright)' : summary.state === 'danger' ? 'var(--danger)' : 'var(--text-dim)';
+    return '<div class="day-summary">' +
+      '<div class="ds-title">Day close-out</div>' +
+      '<div class="ds-row"><span>Business</span><span>'+fmt(summary.bizMins)+'</span></div>' +
+      '<div class="ds-row"><span>Hobby</span><span>'+fmt(summary.hobbyMins)+'</span></div>' +
+      '<div class="ds-state" style="color:'+stateColor+'">'+stateLabel+'</div>' +
+    '</div>';
+  }
+
+  function computeDayWindowMs(sleepHours){
+    return (24 - sleepHours) * 3600000;
+  }
+
+  async function startDay(sleepHours, autoWake){
+    unlockAudio();
+    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+    const now = Date.now();
+    daySettings.sleepHours = sleepHours;
+    daySettings.autoWakeAlarm = autoWake;
+    await saveDaySettings();
+    activeDay = {
+      startTs: now,
+      sleepHours: sleepHours,
+      dayEndTs: now + computeDayWindowMs(sleepHours),
+      autoWakeAlarm: autoWake,
+      wakeAlarmTs: autoWake ? now + 24*3600000 : null,
+      dayEndAckedAt: null,
+      wakeAckedAt: null
+    };
+    lastDaySummary = null;
+    alarmKind = null;
+    await saveActiveDay();
+    renderDayCard();
+  }
+
+  async function endDayEarly(){
+    if (!activeDay) return;
+    const now = Date.now();
+    activeDay.dayEndTs = now;
+    activeDay.dayEndAckedAt = now;
+    if (activeDay.autoWakeAlarm) activeDay.wakeAlarmTs = now + activeDay.sleepHours*3600000;
+    lastDaySummary = summarizeDay(activeDay, now);
+    if (!activeDay.autoWakeAlarm){
+      await saveActiveDay();
+      activeDay = null;
+      await saveActiveDay();
+    } else {
+      await saveActiveDay();
+    }
+    alarmKind = null;
+    renderDayCard();
+  }
+
+  async function stopAlarm(){
+    stopAlarmSound();
+    const now = Date.now();
+    if (alarmKind === 'dayend'){
+      activeDay.dayEndAckedAt = now;
+      lastDaySummary = summarizeDay(activeDay, now);
+      if (!activeDay.autoWakeAlarm){
+        activeDay = null;
+      }
+      await saveActiveDay();
+    } else if (alarmKind === 'wake'){
+      activeDay = null;
+      await saveActiveDay();
+    }
+    alarmKind = null;
+    renderDayCard();
+  }
+
+  function tick(){
+    if (activeDay && !alarmKind){
+      const now = Date.now();
+      if (!activeDay.dayEndAckedAt && now >= activeDay.dayEndTs){
+        alarmKind = 'dayend';
+        startAlarmSound();
+        notify('Day is over', "Wind-down time. Stop the alarm when you're ready.");
+      } else if (activeDay.dayEndAckedAt && activeDay.autoWakeAlarm && !activeDay.wakeAckedAt && activeDay.wakeAlarmTs && now >= activeDay.wakeAlarmTs){
+        alarmKind = 'wake';
+        startAlarmSound();
+        notify('Wake up', 'Your sleep window is over.');
+      }
+    }
+    updateDayCard();
+  }
+
+  function currentDayStateKey(){
+    if (alarmKind === 'dayend') return 'alarm-dayend';
+    if (alarmKind === 'wake') return 'alarm-wake';
+    if (activeDay && !activeDay.dayEndAckedAt) return 'active';
+    if (activeDay && activeDay.dayEndAckedAt && activeDay.autoWakeAlarm && !activeDay.wakeAckedAt) return 'sleeping';
+    return 'idle';
+  }
+
+  function updateDayCard(){
+    const key = currentDayStateKey();
+    if (key !== dayCardState){
+      renderDayCard();
+      return;
+    }
+    if (key === 'active'){
+      const numEl = document.querySelector('#dayCard .day-countdown .num');
+      if (numEl) numEl.textContent = formatClock(activeDay.dayEndTs - Date.now());
+    }
+    // idle, sleeping, and alarm states are static between transitions — no DOM touch needed,
+    // which is what keeps the sleep-hours input from losing focus while typing.
+  }
+
+  function renderDayCard(){
+    const card = document.getElementById('dayCard');
+    if (!card) return;
+    dayCardState = currentDayStateKey();
+
+    if (alarmKind === 'dayend'){
+      card.className = 'day-card alarm';
+      card.innerHTML =
+        '<div class="alarm-banner">' +
+          '<div class="alarm-title">DAY IS OVER</div>' +
+          '<div class="alarm-sub">Wind-down time. Stop work, stop hobbies, stop eating — just get ready for bed.</div>' +
+          '<button class="btn-primary" id="stopAlarmBtn">Stop Alarm</button>' +
+        '</div>';
+      document.getElementById('stopAlarmBtn').onclick = stopAlarm;
+      return;
+    }
+    if (alarmKind === 'wake'){
+      card.className = 'day-card alarm';
+      card.innerHTML =
+        '<div class="alarm-banner">' +
+          '<div class="alarm-title">WAKE UP</div>' +
+          '<div class="alarm-sub">Your sleep window is over.</div>' +
+          '<button class="btn-primary" id="stopAlarmBtn">Stop Alarm</button>' +
+        '</div>';
+      document.getElementById('stopAlarmBtn').onclick = stopAlarm;
+      return;
+    }
+
+    if (activeDay && !activeDay.dayEndAckedAt){
+      card.className = 'day-card';
+      const now = Date.now();
+      const remaining = activeDay.dayEndTs - now;
+      const dayWindowH = ((activeDay.dayEndTs - activeDay.startTs)/3600000).toFixed(1);
+      card.innerHTML =
+        '<div class="day-countdown">' +
+          '<div class="num">'+formatClock(remaining)+'</div>' +
+          '<div class="lbl">left today</div>' +
+        '</div>' +
+        '<div class="day-meta">Day window '+dayWindowH+'h · Sleep '+activeDay.sleepHours+'h · started '+formatTimeOfDay(activeDay.startTs)+'</div>' +
+        '<button class="btn-secondary" id="endDayBtn">End day early</button>';
+      document.getElementById('endDayBtn').onclick = () => {
+        if (confirm('End the day now and start wind-down?')) endDayEarly();
+      };
+      return;
+    }
+
+    if (activeDay && activeDay.dayEndAckedAt && activeDay.autoWakeAlarm && !activeDay.wakeAckedAt){
+      card.className = 'day-card';
+      const summary = lastDaySummary || summarizeDay(activeDay, activeDay.dayEndAckedAt);
+      card.innerHTML =
+        '<div class="sleeping-note">Sleeping — wake alarm set for '+formatTimeOfDay(activeDay.wakeAlarmTs)+'</div>' +
+        daySummaryHTML(summary);
+      return;
+    }
+
+    // idle — ready to start a day
+    card.className = 'day-card';
+    let html = '';
+    if (lastDaySummary) html += daySummaryHTML(lastDaySummary);
+    html +=
+      '<div class="day-idle-row">' +
+        '<div class="day-field-row"><label>Sleep hours</label><input type="number" id="sleepInput" min="3" max="14" step="0.5" value="'+daySettings.sleepHours+'"></div>' +
+        '<div class="day-field-row"><label>Also set a wake alarm</label><input type="checkbox" id="autoWakeInput" '+(daySettings.autoWakeAlarm?'checked':'')+'></div>' +
+        '<button class="btn-primary" id="startDayBtn">Start Day</button>' +
+      '</div>';
+    card.innerHTML = html;
+    document.getElementById('startDayBtn').onclick = () => {
+      const sh = parseFloat(document.getElementById('sleepInput').value) || 9;
+      const aw = document.getElementById('autoWakeInput').checked;
+      startDay(sh, aw);
+    };
+  }
+
+  function addSession(cat, minutes){
+    sessions.push({
+      id: Date.now() + '-' + Math.random().toString(36).slice(2,7),
+      catId: cat.id,
+      label: cat.label,
+      group: cat.group,
+      minutes: minutes,
+      ts: new Date().toISOString()
+    });
+    persist();
+    openTile = null;
+    render();
+    showToast('Logged ' + cat.label + ' — ' + fmt(minutes));
+  }
+
+  function deleteSession(id){
+    sessions = sessions.filter(s => s.id !== id);
+    persist();
+    render();
+  }
+
+  function buildTiles(){
+    ['business','hobby','anchor'].forEach(group => {
+      const container = document.getElementById(
+        group === 'business' ? 'tilesBusiness' : group === 'hobby' ? 'tilesHobby' : 'tilesAnchor'
+      );
+      container.innerHTML = '';
+      CATEGORIES.filter(c => c.group === group).forEach(cat => {
+        const tile = document.createElement('button');
+        tile.className = 'tile ' + group + (openTile === cat.id ? ' open' : '');
+        tile.innerHTML = '<span class="dot"></span><span>' + cat.label + '</span>';
+        tile.onclick = () => {
+          openTile = (openTile === cat.id) ? null : cat.id;
+          render();
+        };
+        container.appendChild(tile);
+
+        if (openTile === cat.id){
+          const panel = document.createElement('div');
+          panel.className = 'chip-panel';
+          DURATIONS.forEach(mins => {
+            const chip = document.createElement('button');
+            chip.className = 'chip';
+            chip.type = 'button';
+            chip.textContent = mins < 60 ? mins + 'm' : (mins/60) + 'h' + (mins%60 ? (mins%60)+'m' : '');
+            chip.onclick = (e) => { e.stopPropagation(); addSession(cat, mins); };
+            panel.appendChild(chip);
+          });
+          const customWrap = document.createElement('div');
+          customWrap.className = 'chip custom-input';
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.min = '1';
+          input.placeholder = 'min';
+          const goBtn = document.createElement('button');
+          goBtn.textContent = 'log';
+          goBtn.onclick = (e) => {
+            e.stopPropagation();
+            const val = parseInt(input.value, 10);
+            if (val && val > 0) addSession(cat, val);
+          };
+          customWrap.appendChild(input);
+          customWrap.appendChild(goBtn);
+          panel.appendChild(customWrap);
+          container.appendChild(panel);
+        }
+      });
+    });
+  }
+
+  function buildBeam(bizMins, hobbyMins, state){
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.getElementById('beam');
+    svg.innerHTML = '';
+
+    const pivot = {x:200, y:100};
+    const halfLen = 130;
+    const diffHours = (hobbyMins - bizMins) / 60;
+    let angleDeg = diffHours * 3;
+    angleDeg = Math.max(-20, Math.min(20, angleDeg));
+    const rad = angleDeg * Math.PI / 180;
+
+    const leftEnd = {
+      x: pivot.x - halfLen * Math.cos(rad),
+      y: pivot.y - halfLen * Math.sin(rad)
+    };
+    const rightEnd = {
+      x: pivot.x + halfLen * Math.cos(rad),
+      y: pivot.y + halfLen * Math.sin(rad)
+    };
+
+    function el(tag, attrs){
+      const e = document.createElementNS(svgNS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      return e;
+    }
+
+    // stand
+    svg.appendChild(el('polygon', {points: (pivot.x-22)+',175 '+(pivot.x+22)+',175 '+pivot.x+',105', fill:'#38352C'}));
+    svg.appendChild(el('rect', {x:pivot.x-45, y:172, width:90, height:8, rx:3, fill:'#2B2822'}));
+
+    // pivot cap
+    svg.appendChild(el('circle', {cx:pivot.x, cy:pivot.y, r:5, fill:'#EDE8DC'}));
+
+    // beam
+    const beam = el('line', {
+      x1:leftEnd.x, y1:leftEnd.y, x2:rightEnd.x, y2:rightEnd.y,
+      stroke:'#A39C8C', 'stroke-width':4, 'stroke-linecap':'round'
+    });
+    beam.classList.add('beam-line');
+    svg.appendChild(beam);
+
+    // hangers + plates
+    function plate(end, color, label, mins, pulse){
+      const pulseStyle = pulse ? 'animation: pulse-text var(--blink-dur,1.2s) ease-in-out infinite;' : '';
+
+      const hanger = el('line', {
+        x1:end.x, y1:end.y, x2:end.x, y2:end.y+34,
+        stroke:'#4a4638', 'stroke-width':2
+      });
+      hanger.classList.add('beam-hanger');
+      svg.appendChild(hanger);
+
+      const rect = el('rect', {
+        x:end.x-42, y:end.y+34, width:84, height:34, rx:8,
+        fill:'#2B2822', stroke:color, 'stroke-width':1.5, style:pulseStyle
+      });
+      rect.classList.add('beam-plate-rect');
+      svg.appendChild(rect);
+
+      const text = el('text', {
+        x:end.x, y:end.y+52, 'text-anchor':'middle',
+        fill:'#EDE8DC', 'font-family':'JetBrains Mono, monospace',
+        'font-size':'13', 'font-weight':'700'
+      });
+      text.classList.add('beam-plate-text');
+      text.textContent = fmt(mins);
+      svg.appendChild(text);
+
+      const capt = el('text', {
+        x:end.x, y:end.y+34-6, 'text-anchor':'middle',
+        fill:color, 'font-family':'JetBrains Mono, monospace',
+        'font-size':'10', 'letter-spacing':'1', style:pulseStyle
+      });
+      capt.textContent = label;
+      svg.appendChild(capt);
+    }
+
+    const neutralColor = '#6E6858';
+    const bizColor = state === 'business' ? '#8AA6C4' : neutralColor;
+    const hobbyColor = state === 'danger' ? '#D64545' : neutralColor;
+
+    plate(leftEnd, bizColor, 'BUSINESS', bizMins, false);
+    plate(rightEnd, hobbyColor, 'HOBBY', hobbyMins, state === 'danger');
+  }
+
+  function buildLog(weekSessions){
+    const list = document.getElementById('logList');
+    list.innerHTML = '';
+    if (weekSessions.length === 0){
+      list.innerHTML = '<div class="log-empty">No sessions logged yet this week. Tap a category above to start.</div>';
+      return;
+    }
+    const sorted = [...weekSessions].sort((a,b) => new Date(b.ts) - new Date(a.ts));
+    let lastDay = null;
+    sorted.forEach(s => {
+      const dl = dayLabel(s.ts);
+      if (dl !== lastDay){
+        const dayEl = document.createElement('div');
+        dayEl.className = 'log-day-label';
+        dayEl.textContent = dl;
+        list.appendChild(dayEl);
+        lastDay = dl;
+      }
+      const row = document.createElement('div');
+      row.className = 'log-entry';
+      const dotColor = s.group === 'business' ? '#E0954A' : s.group === 'hobby' ? '#6BB5B0' : '#6B6558';
+      row.innerHTML =
+        '<span class="dot" style="background:'+dotColor+'"></span>' +
+        '<span class="le-label">'+s.label+'</span>' +
+        '<span class="le-dur">'+fmt(s.minutes)+' · '+timeLabel(s.ts)+'</span>';
+      const delBtn = document.createElement('button');
+      delBtn.className = 'le-del';
+      delBtn.textContent = '×';
+      delBtn.onclick = () => deleteSession(s.id);
+      row.appendChild(delBtn);
+      list.appendChild(row);
+    });
+  }
+
+  function buildAllTime(){
+    const bizMins = sessions.filter(s=>s.group==='business').reduce((a,s)=>a+s.minutes,0);
+    const hobbyMins = sessions.filter(s=>s.group==='hobby').reduce((a,s)=>a+s.minutes,0);
+    document.getElementById('atBiz').textContent = fmt(bizMins);
+    document.getElementById('atHobby').textContent = fmt(hobbyMins);
+    const since = document.getElementById('atSince');
+    if (sessions.length === 0){
+      since.textContent = 'No history yet — this view never resets.';
+    } else {
+      const first = sessions.reduce((min,s)=> new Date(s.ts) < new Date(min.ts) ? s : min, sessions[0]);
+      since.textContent = 'Since ' + new Date(first.ts).toLocaleDateString(undefined,{month:'short', day:'numeric', year:'numeric'}) + ' — this view never resets, unlike the balance above.';
+    }
+  }
+
+  function render(){
+    if (!ready) return;
+    const week = thisWeekSessions();
+    const bizMins = week.filter(s=>s.group==='business').reduce((a,s)=>a+s.minutes,0);
+    const hobbyMins = week.filter(s=>s.group==='hobby').reduce((a,s)=>a+s.minutes,0);
+    const balance = bizMins - hobbyMins;
+
+    document.getElementById('bizTotal').textContent = fmt(bizMins);
+    document.getElementById('hobbyTotal').textContent = fmt(hobbyMins);
+
+    const THRESHOLD = 180; // 3 hour buffer, no coloration inside this band
+    let state = 'neutral';
+    if (balance > THRESHOLD) state = 'business';
+    else if (balance < -THRESHOLD) state = 'danger';
+
+    const beamCard = document.getElementById('beamCard');
+    const balEl = document.getElementById('balanceNum');
+    balEl.textContent = (balance > 0 ? '+' : balance < 0 ? '-' : '') + fmt(balance).replace('-','');
+    balEl.className = 'num state-' + state;
+    beamCard.className = 'beam-card state-' + state;
+
+    if (state === 'danger'){
+      const overshootHrs = Math.min(3, (-balance - THRESHOLD) / 60); // caps escalation at 6h total deficit
+      const dur = (1.3 - (overshootHrs/3) * 0.8).toFixed(2) + 's';
+      balEl.style.setProperty('--blink-dur', dur);
+      beamCard.style.setProperty('--blink-dur', dur);
+    } else {
+      balEl.style.removeProperty('--blink-dur');
+      beamCard.style.removeProperty('--blink-dur');
+    }
+
+    const sub = document.getElementById('subnote');
+    if (state === 'business') sub.textContent = fmt(balance - THRESHOLD) + ' clear past the 3h buffer — hobby time is well earned.';
+    else if (state === 'danger') sub.textContent = fmt(Math.abs(balance) - THRESHOLD) + ' past the 3h buffer — business time is owed now.';
+    else sub.textContent = 'Within the 3h buffer either way — this is the baseline.';
+
+    buildBeam(bizMins, hobbyMins, state);
+    buildAllTime();
+    renderDayCard();
+    buildTiles();
+    buildLog(week);
+  }
+
+  document.getElementById('resetBtn').onclick = async () => {
+    if (!confirm('Clear all logged sessions? This cannot be undone.')) return;
+    sessions = [];
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+    }catch(e){}
+    render();
+    showToast('All data cleared');
+  };
+
+  loadDayState().then(() => {
+    renderDayCard();
+    setInterval(tick, 1000);
+  });
+  loadSessions();
+})();
+</script>
+</body>
+</html>
